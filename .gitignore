@@ -1,0 +1,27 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+
+# Local caches (scenario-lab previews, staged-run scratch). Never committed.
+.cache/
+runs/*/scratch/
+
+# Superseded drafts
+nordic_markets/
+preview.*
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+
+# Archived model generations (S+A2 etc.), kept locally only
+archive/
+

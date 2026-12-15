@@ -1,0 +1,165 @@
+datasets:
+- id: da_price
+  title: Day-ahead price (implied from eSett)
+  description: Day-ahead price per bidding zone, implied as imbalance price minus eSett's spot difference.
+  file: market/da_price.parquet
+  source: eSett Open Data EXP14 (single balance prices)
+  source_url: https://api.opendata.esett.com/EXP14/Prices
+  raw:
+  - raw/esett/NO*_*.parquet
+  ingest: mmbid ingest esett
+  resolution: 15min
+  time_column: ts
+  key_columns:
+  - area
+  value_columns:
+    price: EUR/MWh
+  coverage_start: '2023-12-31T23:00:00Z'
+  coverage_end: '2026-11-02T23:45:00Z'
+  n_rows: 497780
+  ingested_at: '2026-11-03T11:53:01Z'
+  notes:
+  - Hourly values repeated per quarter-hour before 1 Oct 2025 (15-min DA MTU from then).
+  - Replace with ENTSO-E/Nord Pool DA prices if exact published values are needed.
+- id: fcr
+  title: FCR-N / FCR-D up capacity auctions (D-2 and D-1)
+  description: Marginal capacity price and procured volume per hour, auction, product and bidding zone.
+  file: market/fcr.parquet
+  source: Statnett grunndata (manual CSV download)
+  source_url: https://www.statnett.no/for-aktorer-i-kraftbransjen/tall-og-data-fra-kraftsystemet/
+  raw:
+  - raw/statnett/fcr_d2_*.csv
+  - raw/statnett/fcr_d1_*.csv
+  ingest: mmbid ingest statnett
+  resolution: 1h
+  time_column: ts
+  key_columns:
+  - auction
+  - area
+  - product
+  value_columns:
+    price: EUR/MW/h
+    volume: MW
+  coverage_start: '2024-12-31T23:00:00Z'
+  coverage_end: '2026-11-02T22:00:00Z'
+  n_rows: 308326
+  ingested_at: '2026-11-03T11:52:59Z'
+  notes:
+  - Price is a single Norwegian price (identical in NO1-NO5).
+  - FCR-D is FCR-D up; there is no FCR-D down data. FCR-D volumes are ~0 outside May-Aug 2025.
+  - 'D-2: an area has no row in hours where it was awarded nothing.'
+- id: fcr_activation
+  title: FCR activation energy per MW committed (measured frequency)
+  description: Energy activated per MW of FCR committed in each quarter-hour, from Fingrid 10 Hz frequency.
+  file: market/fcr_activation.parquet
+  source: Fingrid dataset 339 (frequency, 10 Hz)
+  source_url: https://data.fingrid.fi/en/datasets/339
+  raw:
+  - raw/fcr_activation/*.parquet
+  ingest: mmbid ingest activation
+  resolution: 15min
+  time_column: ts
+  key_columns: []
+  value_columns:
+    e_n_up: MWh/MW
+    e_n_down: MWh/MW
+    e_d_up: MWh/MW
+    e_d_down: MWh/MW
+    coverage: share of seconds with data
+  coverage_start: '2024-12-31T23:00:00Z'
+  coverage_end: '2026-09-30T20:45:00Z'
+  n_rows: 61240
+  ingested_at: '2026-12-03T21:16:30Z'
+  notes:
+  - 'Linear droop: FCR-N full at ±0.1 Hz; FCR-D 49.9→49.5 Hz (up) and 50.1→50.5 Hz (down).'
+- id: imbalance
+  title: Imbalance and mFRR regulation prices (eSett)
+  description: Single imbalance price, mFRR up/down regulation prices and dominating direction per ISP.
+  file: market/imbalance.parquet
+  source: eSett Open Data EXP14 (single balance prices)
+  source_url: https://api.opendata.esett.com/EXP14/Prices
+  raw:
+  - raw/esett/NO*_*.parquet
+  ingest: mmbid ingest esett
+  resolution: 15min
+  time_column: ts
+  key_columns:
+  - area
+  value_columns:
+    imbalance_price: EUR/MWh
+    up_price: EUR/MWh
+    down_price: EUR/MWh
+    direction: +1 up / -1 down / 0 none
+    spread: EUR/MWh (imbalance - DA)
+  coverage_start: '2023-12-31T23:00:00Z'
+  coverage_end: '2026-11-02T23:45:00Z'
+  n_rows: 497780
+  ingested_at: '2026-11-03T11:53:00Z'
+  notes:
+  - up_price/down_price equal Statnett's published mFRR EAM marginal prices (checked Sep-Oct 2026).
+  - mFRR EAM (15-min) from 4 Mar 2025; earlier prices come from the old hourly RK market.
+- id: mfrr_cm
+  title: mFRR capacity market (Nordic CM, 07:30 D-1)
+  description: Marginal capacity price and procured volume per hour, bidding zone and direction.
+  file: market/mfrr_cm.parquet
+  source: Statnett grunndata (manual CSV download)
+  source_url: https://www.statnett.no/for-aktorer-i-kraftbransjen/tall-og-data-fra-kraftsystemet/
+  raw:
+  - raw/statnett/mfrr_cm_*.csv
+  ingest: mmbid ingest statnett
+  resolution: 1h
+  time_column: ts
+  key_columns:
+  - area
+  - direction
+  value_columns:
+    price: EUR/MW/h
+    volume: MW
+  coverage_start: '2024-12-31T23:00:00Z'
+  coverage_end: '2026-11-04T22:00:00Z'
+  n_rows: 161470
+  ingested_at: '2026-11-03T11:52:59Z'
+  notes:
+  - Both Up and Down are procured. Large spikes in May-Jun 2025 (up to 6 515 EUR/MW/h).
+- id: pv
+  title: PV capacity factor, NO1 site (measured PV, day-ahead forecast, legacy variants)
+  description: 'PV AC output per MW installed: measured GHI at Oslo-Blindern and the ECMWF D-2 06Z forecast through
+    one pvlib chain (DISC, Perez, PVWatts); legacy proxy/satellite columns.'
+  file: market/pv.parquet
+  source: 'MET Norway Frost (SN18700); Open-Meteo (ECMWF IFS HRES single runs; legacy: IFS 0.25° previous runs and
+    historical forecast, EUMETSAT LSA SAF MSG) + pvlib'
+  source_url: https://frost.met.no
+  raw:
+  - raw/frost/SN18700/*.parquet
+  - raw/openmeteo/ifs_d1_00z/*.parquet
+  - raw/openmeteo/ifs_d2_06z/*.parquet
+  - raw/openmeteo/actuals/*.parquet
+  - raw/openmeteo/day1/*.parquet
+  - raw/openmeteo/satellite/*.parquet
+  ingest: mmbid ingest weather
+  resolution: 15min
+  time_column: ts
+  key_columns: []
+  value_columns:
+    actual_station: MW/MW (measured GHI at Oslo-Blindern; default G; NaN in gaps > 3 h)
+    forecast_00z: MW/MW (ECMWF IFS HRES D-1 00Z run, lead 24-47 h; before the DA gate only)
+    forecast_d2_06z: MW/MW (ECMWF IFS HRES D-2 06Z run, lead 42-66 h; default G^F, issued before every gate)
+    actual: 'MW/MW (legacy: ECMWF short-range proxy)'
+    forecast: 'MW/MW (legacy: previous-runs value ~24 h ahead, post-gate runs in daylight)'
+    actual_sat: 'MW/MW (legacy/comparison: satellite irradiance; NaN where missing)'
+  coverage_start: '2024-12-01T00:00:00Z'
+  coverage_end: '2026-12-02T11:45:00Z'
+  n_rows: 70224
+  ingested_at: '2026-12-03T15:30:52Z'
+  notes:
+  - 'Default pair (Case.data): actual_station + forecast_d2_06z, same chain: GHI -> DISC -> Perez -> SAPM -> PVWatts
+    (as Klyve et al. 2023). Fetch: python -m mmbid.ingest.frost <start> <end> (FROST_CLIENT_ID); python -m mmbid.ingest.ifs_runs
+    <start> <end> 2 6 (D-2 06Z; ''1 0'' = D-1 00Z).'
+  - forecast_d2_06z = D-2 06 UTC run (ECMWF disseminates steps 0-90 at 11:45-12:12 UTC, before the FCR-N D-2 gate);
+    forecast_00z = D-1 00 UTC run (lead 24-47 h, before the DA gate only); 9 km grid point 59.93 N 10.63 E; Open-Meteo's
+    single-run archive starts late 2024.
+  - 'actual_station: 1-min pyranometer GHI -> 15-min (>= 12 valid minutes, Long & Dutton QC); gaps <= 3 h filled
+    by interpolating the clear-sky index; station 2 m temperature.'
+  - 'Legacy (frozen, runs before Dec 2026): ''actual'' = stitched short-range forecasts of the same model, understates
+    forecast error ~3x; ''forecast'' = Previous Runs API _previous_day1 with Open-Meteo DNI/DHI; ''actual_sat''
+    = Meteosat LSA SAF MSG (design_rationale entry 16).'

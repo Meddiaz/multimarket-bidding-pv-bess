@@ -1,0 +1,33 @@
+id: main
+title: Headline comparisons (project thesis)
+description: >-
+  Paired per-day differences in out-of-sample profit between planning models, all scored the same way (bids
+  fixed, realised day solved). Runs are matched by policy among runs tagged with run_tag; the newest finished
+  run per policy is used.
+run_tag: main
+comparisons:
+  - label: VSS (headline)
+    a: {planning: S}
+    b: {planning: D}
+  - label: Value of coordination
+    a: {planning: S}
+    b: {planning: SEQ}
+  - label: D vs SEQ
+    a: {planning: D}
+    b: {planning: SEQ}
+  - label: VSS in-sample (textbook RP - EEV, gate 1, objective incl. deviation cost)
+    a: {planning: S}
+    b: {planning: D}
+    metric: insample_eval_obj
+  - label: Value of coordination in-sample (gate 1, objective)
+    a: {planning: S}
+    b: {planning: SEQ}
+    metric: insample_eval_obj
+  - label: VSS in-sample, cash profit only (gate 1)
+    a: {planning: S}
+    b: {planning: D}
+    metric: insample_profit
+  - label: Value of coordination in-sample, cash profit only (gate 1)
+    a: {planning: S}
+    b: {planning: SEQ}
+    metric: insample_profit

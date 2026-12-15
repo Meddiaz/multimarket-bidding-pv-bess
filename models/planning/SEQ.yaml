@@ -1,0 +1,27 @@
+id: SEQ
+name: Stochastic sequential (myopic) planning
+level: planning
+status: implemented
+summary: >-
+  At each gate, a stochastic model optimises only the market that closes then. Earlier awards are fixed, later
+  markets are closed (no revenue), and day-D operation must stay feasible. S − SEQ isolates the value of
+  coordinating the markets.
+markets: [FCR-N D-2, mFRR CM up/down, DA (15 min), FCR-N D-1, FCR-D up D-1 (capped), mFRR EAM up/down (15 min)]
+stages:
+  - FCR-N D-2 auction (D-2 17:30)
+  - mFRR CM (D-1 07:30)
+  - Day-ahead (D-1 12:00)
+  - FCR-N + FCR-D up D-1 auction (D-1 18:00)
+  - mFRR EAM curves for all 96 quarters (D-1 23:15)
+  - Day D operation (leaves, perfect foresight)
+uncertainty: The same scenario tree as S.
+formulation: SEQ.md
+pros:
+  - Same uncertainty model as S, so the comparison isolates coordination, not stochasticity.
+  - Mirrors common practice of bidding market by market.
+cons:
+  - Each gate ignores the option value of later markets.
+  - "Before gate 5 an mFRR CM award is only an EAM obligation (SEQ2): SEQ cannot value the EAM revenue it enables."
+references:
+  - Boomsma, Juul & Fleten (2014)
+  - Löhndorf & Wozabal (2023)

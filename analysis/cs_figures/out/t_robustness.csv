@@ -1,0 +1,7 @@
+Variant,S − EV (EUR/day),95 % CI,Days won,Days
+Base case,+433,"[247, 619]",58%,272
+$C^{\mathrm{dev}} = 300$,+669,"[492, 845]",64%,272
+"$C^{\mathrm{dev}} = 1\,000$",+596,"[428, 764]",62%,272
+Lexicographic ($C^{\mathrm{dev}} \to \infty$),+297,"[127, 467]",55%,272
+$C^{\mathrm{deg}} = 2$,+402,"[213, 592]",57%,272
+$C^{\mathrm{deg}} = 8$,+504,"[316, 691]",58%,272

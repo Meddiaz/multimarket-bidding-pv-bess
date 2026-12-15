@@ -1,0 +1,5 @@
+,Mean profit (EUR/day),95 % CI,Days S better
+PF (hindsight),14061.143846245846,,
+EV,9830.10942283317,,
+S,10263.20953823366,,
+Out-of-sample VSS = S − EV,433.100115400492,"[247, 619]",58%

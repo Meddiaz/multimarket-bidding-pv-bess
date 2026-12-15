@@ -1,0 +1,28 @@
+id: D
+name: Deterministic benchmark (expected value)
+level: planning
+status: implemented
+summary: >-
+  The same LP and gates as S on a one-scenario tree: point forecasts for the auction prices and the medoid
+  historical day for day D. Capacity and DA volumes are submitted as price-independent bids (classic EEV); the
+  EAM curves are submitted as planned. Optional k·σ_PV headroom margin (k = 0 in the base runs, untuned).
+markets: [FCR-N D-2, mFRR CM up/down, DA (15 min), FCR-N D-1, FCR-D up D-1 (capped), mFRR EAM up/down (15 min)]
+stages:
+  - FCR-N D-2 auction (D-2 17:30)
+  - mFRR CM (D-1 07:30)
+  - Day-ahead (D-1 12:00)
+  - FCR-N + FCR-D up D-1 auction (D-1 18:00)
+  - mFRR EAM curves for all 96 quarters (D-1 23:15)
+  - Day D operation (medoid day)
+uncertainty: Point forecasts (the same as S), the medoid candidate day for day D, and a k·σ_PV PV margin.
+formulation: D.md
+pros:
+  - Realistic operator benchmark with the same forecasts as S, so S − D measures the value of the uncertainty model.
+  - The medoid day keeps regulation physically consistent (one direction per quarter).
+  - A tuned margin (cost function approximation) would avoid a straw-man benchmark.
+cons:
+  - Never hedges beyond the margin; price-taking bids cannot react to the clearing price.
+  - k must be tuned on past data only, to avoid leakage (not tuned yet).
+references:
+  - Birge & Louveaux (2011), EEV and VSS
+  - Powell (2019)

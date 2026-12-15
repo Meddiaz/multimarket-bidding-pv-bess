@@ -1,0 +1,34 @@
+id: S
+name: Stochastic planning model (coordinated)
+level: planning
+status: implemented
+summary: >-
+  Five-stage stochastic LP on a scenario tree for delivery day D, from the FCR-N D-2 auction to the mFRR EAM
+  bid curves submitted on D-1. Day D is one perfect-foresight stage in the leaves. All bids are price-quantity
+  curves, so the orders are legal and non-anticipative. Scored out-of-sample by fixing the bids and solving the
+  realised day.
+markets: [FCR-N D-2, mFRR CM up/down, DA (15 min), FCR-N D-1, FCR-D up D-1 (capped), mFRR EAM up/down (15 min)]
+stages:
+  - FCR-N D-2 auction (D-2 17:30)
+  - mFRR CM (D-1 07:30)
+  - Day-ahead (D-1 12:00)
+  - FCR-N + FCR-D up D-1 auction (D-1 18:00)
+  - mFRR EAM curves for all 96 quarters (D-1 23:15)
+  - Day D operation (leaves, perfect foresight)
+uncertainty: >-
+  Point forecasts (DA, reserve prices, PV) plus joint historical-day residuals from the 90-day training window
+  (mFRR up/down price, imbalance price, FCR activation, PV error), reduced stage-wise with k-medoids
+  (optionally tail-preserving).
+formulation: S.md
+pros:
+  - Coordinates all markets, so early commitments account for the value of later options.
+  - Bid curves keep the model linear and give legal, non-anticipative orders.
+  - Node form keeps the LP small; the same scoring is used for every planning model.
+cons:
+  - Day D with perfect foresight overstates operational flexibility (profit levels are optimistic).
+  - EAM curves fixed at D-1 understate EAM value (a real operator re-bids up to T-45).
+  - Tree size must be justified with an in/out-of-sample stability test; k-medoids may absorb price spikes.
+references:
+  - Fleten & Kristoffersen (2007)
+  - Boomsma, Juul & Fleten (2014)
+  - Löhndorf & Wozabal (2023)
